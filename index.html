@@ -28,14 +28,17 @@ input:-webkit-autofill,textarea:-webkit-autofill{box-shadow:0 0 0 30px #000 inse
 .search-wrap{display:flex;align-items:center;gap:8px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px}
 .search-wrap input{flex:1;background:none;border:none;outline:none;color:var(--text);font-size:13px}
 .side-actions{padding:12px}
-.btn-new{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--accent);color:#000;font-weight:600;font-size:13px;padding:10px;border-radius:var(--radius-sm)}
+.btn-new,.btn-download-all{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--accent);color:#000;font-weight:600;font-size:13px;padding:10px;border-radius:var(--radius-sm);margin-bottom:8px}
+.btn-download-all{background:var(--bg-surface);color:var(--text);border:1px solid var(--border)}
 .btn-folder{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:none;border:1px solid var(--border);color:var(--muted);font-size:12px;padding:8px;border-radius:var(--radius-sm);margin-top:8px}
-.btn-folder:hover{border-color:var(--text);color:var(--text)}
 .folder-input-wrap{display:none;margin-top:8px;gap:6px}
 .folder-input-wrap.show{display:flex}
 .folder-input-wrap input{flex:1;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;color:var(--text);font-size:13px;outline:none}
 .folder-input-wrap button{background:var(--accent);color:#000;padding:8px 12px;border-radius:var(--radius-sm);font-size:12px;font-weight:600}
 .note-list{flex:1;overflow-y:auto;padding:4px 8px}
+.folder-loading{display:flex;align-items:center;gap:8px;padding:12px;color:var(--muted);font-size:12px}
+.folder-loading .spinner{width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .folder-head{display:flex;align-items:center;gap:6px;padding:8px;border-radius:var(--radius-sm);color:var(--muted);cursor:pointer;font-size:12px;font-weight:600}
 .folder-head:hover{background:var(--bg-hover);color:var(--text)}
 .folder-head.active{color:var(--accent)}
@@ -45,11 +48,9 @@ input:-webkit-autofill,textarea:-webkit-autofill{box-shadow:0 0 0 30px #000 inse
 .folder-head .fcount{font-size:10px;color:var(--faint)}
 .folder-notes{margin-left:10px;border-left:1px solid var(--border);padding-left:4px}
 .folder-notes.hidden{display:none}
-.note-row{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:var(--radius-sm);color:var(--muted);cursor:pointer;position:relative}
+.note-row{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:var(--radius-sm);color:var(--muted);cursor:pointer}
 .note-row:hover{background:var(--bg-hover);color:var(--text)}
 .note-row.active{background:var(--accent-bg);color:var(--text)}
-.note-row.opening{animation:noteOpen .25s ease}
-@keyframes noteOpen{50%{transform:scale(.98);background:var(--accent-bg)}}
 .note-meta{flex:1;min-width:0}
 .note-title{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .note-time{font-size:11px;color:var(--faint);margin-top:2px}
@@ -81,6 +82,10 @@ input:-webkit-autofill,textarea:-webkit-autofill{box-shadow:0 0 0 30px #000 inse
 .empty-hint .hint-icon{width:44px;height:44px;margin:0 auto 12px;opacity:.35}
 .empty-hint .hint-title{font-size:15px;font-weight:500;color:var(--muted);margin-bottom:6px}
 .empty-hint .hint-sub{font-size:13px}
+#format-bar{display:flex;gap:4px;padding:6px 10px;background:var(--bg-surface);border-bottom:1px solid var(--border);overflow-x:auto;flex-shrink:0}
+#format-bar::-webkit-scrollbar{display:none}
+.fmt-btn-sm{min-width:36px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px;font-weight:600;flex-shrink:0;transition:all .1s}
+.fmt-btn-sm:hover,.fmt-btn-sm:active{background:var(--bg-hover);color:var(--text)}
 .editor-area{flex:1;display:flex;min-height:0;position:relative}
 #editor{flex:1;background:var(--bg);color:var(--text);border:none;outline:none;resize:none;padding:24px 20px;font-family:'JetBrains Mono',monospace;font-size:14px;line-height:1.7;overflow-y:auto}
 #preview{flex:1;padding:24px;overflow-y:auto;border-left:1px solid var(--border)}
@@ -88,22 +93,23 @@ input:-webkit-autofill,textarea:-webkit-autofill{box-shadow:0 0 0 30px #000 inse
 .editor-area[data-view=preview] #editor{display:none}
 .editor-area[data-view=preview] #preview{border-left:none}
 #preview{font-size:15px;line-height:1.7}
-#preview h1{font-size:1.8em;font-weight:600;margin:.6em 0 .35em;letter-spacing:-.03em}
+#preview h1{font-size:1.8em;font-weight:600;margin:.6em 0 .35em}
 #preview h2{font-size:1.4em;font-weight:600;margin:.9em 0 .3em}
 #preview p{margin:.5em 0}
 #preview ul,#preview ol{margin:.4em 0;padding-left:1.4em}
-#preview a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+#preview li{margin:.3em 0}
+#preview li input[type=checkbox]{margin-right:8px;width:16px;height:16px;accent-color:var(--accent)}
+#preview a{color:var(--accent);text-decoration:underline}
 #preview code{background:var(--bg-surface);padding:.15em .4em;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.88em}
 #preview pre{background:#161618;border:1px solid var(--border);border-radius:var(--radius);padding:16px;overflow-x:auto;margin:.7em 0}
-#preview pre code{background:none;padding:0;font-size:.85em;line-height:1.6;border-radius:0}
+#preview pre code{background:none;padding:0;font-size:.85em;line-height:1.6}
 #preview blockquote{border-left:2px solid var(--accent);padding:2px 0 2px 16px;margin:.6em 0;color:var(--muted)}
+#preview .katex-display{overflow-x:auto;padding:8px 0}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
 .card{background:var(--bg-side);border:1px solid var(--border);border-radius:14px;width:100%;max-width:400px;max-height:90vh;overflow-y:auto}
 .card-header{padding:20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
 .card-header h2{font-size:18px;font-weight:600}
 .card-close{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--muted)}
-.card-close:hover{background:var(--bg-hover);color:var(--text)}
-.auth-card{max-width:420px}
 .auth-card .mark{width:56px;height:56px;color:var(--accent);margin:0 auto 20px;display:block}
 .auth-card h2{text-align:center;font-size:22px;font-weight:600;margin-bottom:8px}
 .auth-card p.sub{text-align:center;color:var(--muted);font-size:14px;margin-bottom:32px}
@@ -114,7 +120,6 @@ input:-webkit-autofill,textarea:-webkit-autofill{box-shadow:0 0 0 30px #000 inse
 .field input:focus{border-color:var(--accent)}
 .btn-primary{width:100%;background:var(--accent);color:#000;font-weight:600;font-size:15px;padding:14px;border-radius:var(--radius-sm);margin-top:16px}
 .btn-ghost{width:100%;background:none;border:1px solid var(--border);color:var(--muted);font-size:14px;padding:13px;border-radius:var(--radius-sm);margin-top:12px}
-.btn-danger{width:100%;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:13px;border-radius:var(--radius-sm);margin-top:12px}
 .auth-msg{text-align:center;font-size:13px;margin-top:16px;min-height:18px;color:var(--faint)}
 .hidden{display:none!important}
 .settings-section{padding:16px 20px 8px}
@@ -128,27 +133,22 @@ input:-webkit-autofill,textarea:-webkit-autofill{box-shadow:0 0 0 30px #000 inse
 .settings-row .row-sub{font-size:12px;color:var(--muted);margin-top:2px}
 .settings-row .row-value{font-size:12px;color:var(--faint);display:flex;align-items:center;gap:6px}
 .status-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green)}
-.status-dot.off{background:var(--faint);box-shadow:none}
 .profile-edit{display:flex;flex-direction:column;align-items:center;padding:24px 20px;gap:14px}
-.profile-avatar-big{width:84px;height:84px;border-radius:50%;background:var(--accent-bg);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:600;cursor:pointer;border:2px solid var(--border);transition:border-color .15s,transform .1s;position:relative;overflow:hidden}
-.profile-avatar-big:hover{border-color:var(--accent)}
-.profile-avatar-big:active{transform:scale(.95)}
+.profile-avatar-big{width:84px;height:84px;border-radius:50%;background:var(--accent-bg);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:600;cursor:pointer;border:2px solid var(--border);position:relative;overflow:hidden}
 .profile-avatar-big img{width:100%;height:100%;object-fit:cover}
 .profile-avatar-big .cam-badge{position:absolute;bottom:0;right:0;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#000;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg-side)}
-.profile-avatar-big .cam-badge .icon{width:14px;height:14px;stroke-width:2.2}
 .profile-hint{font-size:11px;color:var(--faint);margin-top:-6px}
 .profile-input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;color:var(--text);font-size:14px;outline:none}
-.profile-input:focus{border-color:var(--accent)}
 .profile-input:disabled{opacity:.5}
 .profile-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);align-self:flex-start;margin-bottom:-8px}
-#snackbar{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(100px);z-index:300;background:var(--bg-surface);border:1px solid var(--border);color:var(--text);padding:12px 18px;border-radius:10px;font-size:13px;font-weight:500;max-width:90%;transition:transform .3s cubic-bezier(.4,0,.2,1);box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#snackbar{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(100px);z-index:300;background:var(--bg-surface);border:1px solid var(--border);color:var(--text);padding:12px 18px;border-radius:10px;font-size:13px;font-weight:500;max-width:90%;transition:transform .3s;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 #snackbar.show{transform:translateX(-50%) translateY(0)}
 #snackbar.err{border-color:var(--red)}
 #snackbar.ok{border-color:var(--green)}
 .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:5}
 @media (max-width:768px){
   .hamburger{display:flex}
-  .sidebar{position:fixed;left:0;top:0;height:100%;transform:translateX(-100%);transition:transform .25s cubic-bezier(.4,0,.2,1);z-index:20}
+  .sidebar{position:fixed;left:0;top:0;height:100%;transform:translateX(-100%);transition:transform .25s;z-index:20}
   .sidebar.open{transform:translateX(0)}
   .sidebar-overlay.show{display:block}
   .workspace{width:100%}
@@ -192,13 +192,16 @@ input:-webkit-autofill,textarea:-webkit-autofill{box-shadow:0 0 0 30px #000 inse
     <div class="side-search"><div class="search-wrap"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" id="search" placeholder="Search notes..."></div></div>
     <div class="side-actions">
       <button class="btn-new" id="new-btn"><svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New Note</button>
+      <button class="btn-download-all" id="download-all-btn"><svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download All</button>
       <button class="btn-folder" id="new-folder-btn"><svg class="icon" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>New Folder</button>
-      <div class="folder-input-wrap" id="folder-input-wrap"><input type="text" id="folder-input" placeholder="Folder name"><button id="folder-create-btn">Add</button></div>
+      <div class="folder-input-wrap" id="folder-input-wrap"><input type="text" id="folder-input" placeholder="Folder (use / for nested)"><button id="folder-create-btn">Add</button></div>
     </div>
-    <div class="note-list" id="note-list"></div>
+    <div class="note-list" id="note-list">
+      <div class="folder-loading" id="folder-loading" style="display:none"><div class="spinner"></div>Loading vault...</div>
+    </div>
     <div class="side-footer"><button class="profile-btn" id="profile-btn"><div class="avatar" id="avatar">?</div><div class="user-mail" id="user-email">Not signed in</div></button><button class="icon-btn" id="logout-btn"><svg class="icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button></div>
   </aside>
-  <main class="workspace" id="workspace">
+  <main class="workspace" id="workspace" style="display:none">
     <div class="topbar">
       <button class="icon-btn hamburger" id="hamburger-btn"><svg class="icon" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
       <input type="text" class="title-input" id="title-input" placeholder="Untitled — tap a note to edit">
@@ -208,6 +211,20 @@ input:-webkit-autofill,textarea:-webkit-autofill{box-shadow:0 0 0 30px #000 inse
       <div class="segmented"><button class="seg-btn active" data-view="edit">Edit</button><button class="seg-btn" data-view="preview">View</button></div>
       <button class="btn-share" id="share-btn"><svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Share</button>
       <button class="btn-save" id="save-btn"><svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Save</button>
+    </div>
+    <div id="format-bar">
+      <button class="fmt-btn-sm" data-fmt="bold"><b>B</b></button>
+      <button class="fmt-btn-sm" data-fmt="italic"><i>I</i></button>
+      <button class="fmt-btn-sm" data-fmt="strikethrough"><s>S</s></button>
+      <button class="fmt-btn-sm" data-fmt="h1">H1</button>
+      <button class="fmt-btn-sm" data-fmt="h2">H2</button>
+      <button class="fmt-btn-sm" data-fmt="bullet">•</button>
+      <button class="fmt-btn-sm" data-fmt="number">1.</button>
+      <button class="fmt-btn-sm" data-fmt="checkbox">☑</button>
+      <button class="fmt-btn-sm" data-fmt="code">&lt;&gt;</button>
+      <button class="fmt-btn-sm" data-fmt="quote">"</button>
+      <button class="fmt-btn-sm" data-fmt="math">∑</button>
+      <button class="fmt-btn-sm" data-fmt="link">🔗</button>
     </div>
     <div class="editor-area" id="editor-area" data-view="edit">
       <textarea id="editor" placeholder="Tap a note from the sidebar to start editing..."></textarea>
@@ -223,6 +240,7 @@ input:-webkit-autofill,textarea:-webkit-autofill{box-shadow:0 0 0 30px #000 inse
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/markdown-it@14.0.0/dist/markdown-it.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/markdown-it-task-lists@2.1.1/dist/markdown-it-task-lists.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script src="https://unpkg.com/markdown-it-katex@2.0.3/markdown-it-katex.js"></script>
@@ -236,34 +254,41 @@ const cryptoUtils={
   async encrypt(t,p){const k=await this.deriveKey(p,'markbase-'+p);const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(t));return btoa(String.fromCharCode(...iv))+':'+btoa(String.fromCharCode(...new Uint8Array(ct)));},
   async decrypt(c,p){try{const k=await this.deriveKey(p,'markbase-'+p);const[iv,d]=c.split(':');const ivB=Uint8Array.from(atob(iv),x=>x.charCodeAt(0));const dB=Uint8Array.from(atob(d),x=>x.charCodeAt(0));const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ivB},k,dB);return new TextDecoder().decode(pt);}catch(e){return null;}}
 };
+function renderMathInText(text){
+  text=text.replace(/\$\$([\s\S]+?)\$\$/g,(_,m)=>{try{return '<div class="katex-display">'+katex.renderToString(m.trim(),{displayMode:true,throwOnError:false})+'</div>';}catch(e){return '<pre>'+esc(m)+'</pre>';}});
+  text=text.replace(/(?<!\$)\$(?!\$)(.+?)(?<!\$)\$(?!\$)/g,(_,m)=>{try{return katex.renderToString(m.trim(),{displayMode:false,throwOnError:false});}catch(e){return '$'+esc(m)+'$';}});
+  text=text.replace(/\\\[([\s\S]+?)\\\]/g,(_,m)=>{try{return '<div class="katex-display">'+katex.renderToString(m.trim(),{displayMode:true,throwOnError:false})+'</div>';}catch(e){return esc(m);}});
+  text=text.replace(/\\\((.+?)\\\)/g,(_,m)=>{try{return katex.renderToString(m.trim(),{displayMode:false,throwOnError:false});}catch(e){return esc(m);}});
+  return text;
+}
 window.addEventListener('load',function(){
   if(!window.supabase||!window.markdownit){snackbar('Core libs failed','err');return;}
   const supabase=window.supabase.createClient('https://igglzzzpjylobfhfgakq.supabase.co','sb_publishable_sycC3JLXwUt_XnRn1xn8Sw_PLXJP2QM');
-  const hasHljs=!!window.hljs;
+  const hasHljs=!!window.hljs;const hasKatex=!!window.katex;
   const md=window.markdownit({html:true,linkify:true,breaks:true,highlight:(str,lang)=>{
     if(!window.hljs)return esc(str);
     if(lang&&hljs.getLanguage(lang)){try{return hljs.highlight(str,{language:lang,ignoreIllegals:true}).value;}catch(e){}}
     try{return hljs.highlightAuto(str).value;}catch(e){return esc(str);}
   }});
   try{if(window.markdownitKatex)md.use(window.markdownitKatex);}catch(e){}
-  if(!hasHljs)snackbar('highlight.js failed to load','err');
+  try{if(window.markdownitTaskLists)md.use(window.markdownitTaskLists,{enabled:true,label:true});}catch(e){}
 
   let currentNoteId=null,currentUser=null,userPassword='',saveTimeout=null,isDirty=false,isSaving=false;
   let folders=['/'],collapsed=new Set(),currentFolder='/';
   let profile={username:'',avatarChar:'',avatarUrl:''};
   const editor=$('editor'),preview=$('preview'),titleInput=$('title-input'),sidebar=$('sidebar'),overlay=$('sidebar-overlay'),emptyHint=$('empty-hint');
-  const render=()=>{preview.innerHTML=md.render(editor.value);};
-
-  const pwKey=()=>'mb_pw_'+(currentUser&&currentUser.id);
-  const storePw=p=>{try{localStorage.setItem(pwKey(),p);}catch(e){}};
-  const getStoredPw=()=>{try{return localStorage.getItem(pwKey())||'';}catch(e){return '';}};
+  const render=()=>{let html=md.render(editor.value);if(html.includes('$')||html.includes('\\('))html=renderMathInText(html);preview.innerHTML=html;};
 
   $('hamburger-btn').addEventListener('click',()=>{sidebar.classList.add('open');overlay.classList.add('show')});
   overlay.addEventListener('click',()=>{sidebar.classList.remove('open');overlay.classList.remove('show')});
   $('login-btn').addEventListener('click',()=>handleAuth('login'));
   $('signup-btn').addEventListener('click',()=>handleAuth('signup'));
   $('new-btn').addEventListener('click',createNewNote);
-  $('logout-btn').addEventListener('click',async()=>{try{localStorage.removeItem(pwKey());}catch(e){}await supabase.auth.signOut();location.reload()});
+  $('download-all-btn').addEventListener('click',downloadAllNotes);
+  $('logout-btn').addEventListener('click',async()=>{
+    if(currentUser)localStorage.removeItem('mb_pw_'+currentUser.id);
+    await supabase.auth.signOut();location.reload();
+  });
   $('search').addEventListener('input',e=>renderList(allNotes,e.target.value.toLowerCase()));
   $('save-btn').addEventListener('click',()=>{if(!isSaving&&userPassword)saveCurrentNote(true)});
   $('share-btn').addEventListener('click',shareNote);
@@ -272,11 +297,59 @@ window.addEventListener('load',function(){
   $('folder-input').addEventListener('keydown',e=>{if(e.key==='Enter')createFolder()});
   $('profile-btn').addEventListener('click',openProfileSettings);
   $('mobile-profile-btn').addEventListener('click',openProfileSettings);
-  $('settings-close').addEventListener('click',closeSettings);
-  $('settings-modal').addEventListener('click',e=>{if(e.target.id==='settings-modal')closeSettings()});
+  $('settings-close').addEventListener('click',()=>$('settings-modal').classList.add('hidden'));
+  $('settings-modal').addEventListener('click',e=>{if(e.target.id==='settings-modal')$('settings-modal').classList.add('hidden')});
   document.querySelectorAll('.seg-btn').forEach(b=>b.addEventListener('click',()=>{$('editor-area').setAttribute('data-view',b.dataset.view);document.querySelectorAll('.seg-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active')}));
-  editor.addEventListener('input',()=>{if(!userPassword)return;render();isDirty=true;clearTimeout(saveTimeout);saveTimeout=setTimeout(()=>saveCurrentNote(false),1500)});
-  titleInput.addEventListener('input',()=>{if(!userPassword)return;isDirty=true;clearTimeout(saveTimeout);saveTimeout=setTimeout(()=>saveCurrentNote(false),1500)});
+
+  // Format bar actions
+  const formatActions={
+    bold:(s)=>`**${s||'text'}**`,italic:(s)=>`*${s||'text'}*`,strikethrough:(s)=>`~~${s||'text'}~~`,
+    h1:(s)=>`# ${s||'Heading'}`,h2:(s)=>`## ${s||'Subheading'}`,
+    bullet:(s)=>s?s.split('\n').map(l=>`- ${l}`).join('\n'):'- ',
+    number:(s)=>s?s.split('\n').map((l,i)=>`${i+1}. ${l}`).join('\n'):'1. ',
+    checkbox:(s)=>s?s.split('\n').map(l=>`- [ ] ${l}`).join('\n'):'- [ ] ',
+    code:(s)=>`\`${s||'code'}\``,quote:(s)=>s?s.split('\n').map(l=>`> ${l}`).join('\n'):'> ',
+    math:(s)=>`$${s||'E=mc^2'}$`,link:(s)=>`[${s||'text'}](url)`
+  };
+  document.querySelectorAll('#format-bar .fmt-btn-sm').forEach(btn=>{
+    btn.addEventListener('click',(e)=>{
+      e.preventDefault();
+      const fmt=btn.dataset.fmt;
+      const start=editor.selectionStart,end=editor.selectionEnd;
+      const selected=editor.value.substring(start,end);
+      const replacement=formatActions[fmt]?formatActions[fmt](selected):'text';
+      editor.value=editor.value.substring(0,start)+replacement+editor.value.substring(end);
+      editor.selectionStart=start;editor.selectionEnd=start+replacement.length;
+      editor.focus();render();isDirty=true;
+    });
+  });
+
+  // Auto list continuation (Robust: uses inputType for mobile/IME support)
+  let lastEditorLen=0;
+  editor.addEventListener('input',(e)=>{
+    const pos=editor.selectionStart;const text=editor.value;
+    const isEnter = e.inputType === 'insertParagraph' || e.inputType === 'insertLineBreak' || (text.length === lastEditorLen + 1 && pos > 0 && text[pos-1] === '\n');
+    if(isEnter && pos>0 && text[pos-1]==='\n'){
+      const lineStart=text.lastIndexOf('\n',pos-2)+1;
+      const prevLine=text.substring(lineStart,pos-1);
+      const checkboxMatch=prevLine.match(/^(\s*)([-*+])\s\[[ x]\]\s*(.*)$/);
+      const listMatch=prevLine.match(/^(\s*)([-*+]|\d+\.)\s(.*)$/);
+      if(checkboxMatch){
+        const insert=checkboxMatch[1]+checkboxMatch[2]+' [ ] ';
+        editor.value=text.substring(0,pos)+insert+text.substring(pos);
+        editor.selectionStart=editor.selectionEnd=pos+insert.length;
+      }else if(listMatch){
+        const isOrdered=/\d+\./.test(listMatch[2]);
+        let newPrefix=listMatch[1]+listMatch[2];
+        if(isOrdered){const num=parseInt(listMatch[2])+1;newPrefix=listMatch[1]+num+'.';}
+        const insert=newPrefix+' ';
+        editor.value=text.substring(0,pos)+insert+text.substring(pos);
+        editor.selectionStart=editor.selectionEnd=pos+insert.length;
+      }
+    }
+    lastEditorLen=text.length;
+    if(!userPassword)return;render();isDirty=true;clearTimeout(saveTimeout);saveTimeout=setTimeout(()=>saveCurrentNote(false),1500);
+  });
 
   async function handleAuth(type){
     const email=$('email').value.trim(),password=$('password').value,msg=$('auth-msg');
@@ -284,95 +357,129 @@ window.addEventListener('load',function(){
     msg.textContent='Processing...';
     const res=type==='login'?await supabase.auth.signInWithPassword({email,password}):await supabase.auth.signUp({email,password});
     if(res.error){msg.textContent=res.error.message;snackbar(res.error.message,'err')}
-    else if(type==='signup'){userPassword=password;storePw(password);msg.textContent='Account created. Sign in now.';snackbar('Account created!','ok')}
-    else{userPassword=password;storePw(password);msg.textContent='Success!';$('auth-modal').classList.add('hidden');showVault();}
+    else{
+      const user = res.data.user;
+      const uid = user?.id;
+      if(uid) localStorage.setItem('mb_pw_'+uid, password);
+      msg.textContent = type==='signup' ? 'Account created. Please sign in.' : 'Success!';
+      if (type === 'login' && user) {
+        handleAuthState(user);
+      }
+    }
   }
 
-  function showVault(){$('auth-modal').classList.add('hidden');loadProfile();updateProfileUI();loadFolders();fetchNotes();}
-  function loadProfile(){try{const s=localStorage.getItem('mb_profile_'+(currentUser&&currentUser.id));if(s)profile=JSON.parse(s);}catch(e){}}
-  function saveProfile(){try{localStorage.setItem('mb_profile_'+(currentUser&&currentUser.id),JSON.stringify(profile));}catch(e){}}
-  function paintAvatar(el){const c=(profile.avatarChar||profile.username||(currentUser&&currentUser.email)||'?').charAt(0).toUpperCase();if(profile.avatarUrl){el.innerHTML='<img src="'+esc(profile.avatarUrl)+'" alt="">';}else{el.textContent=c;}}
-  function updateProfileUI(){paintAvatar($('avatar'));paintAvatar($('mobile-avatar'));$('user-email').textContent=profile.username||(currentUser&&currentUser.email)||'Not signed in';}
+  function handleAuthState(user){
+    if(user){
+      currentUser=user;
+      const stored=localStorage.getItem('mb_pw_'+user.id)||'';
+      if(stored){
+        userPassword=stored;
+        $('auth-modal').classList.add('hidden');
+        $('workspace').style.display='flex';
+        loadProfile();updateProfileUI();loadFolders();fetchNotes();
+      }else{
+        userPassword='';
+        $('auth-modal').classList.remove('hidden');
+        $('workspace').style.display='none';
+        $('auth-msg').textContent='Password missing. Please sign in.';
+      }
+    }else{
+      currentUser=null;userPassword='';
+      $('auth-modal').classList.remove('hidden');
+      $('workspace').style.display='none';
+    }
+  }
+  supabase.auth.onAuthStateChange((e,s)=>handleAuthState(s?.user));
+  supabase.auth.getSession().then(({data})=>handleAuthState(data?.session?.user));
 
+  function loadProfile(){try{const s=localStorage.getItem('mb_profile_'+currentUser.id);if(s)profile=JSON.parse(s);}catch(e){}}
+  function saveProfile(){try{localStorage.setItem('mb_profile_'+currentUser.id,JSON.stringify(profile));}catch(e){}}
+  function paintAvatar(el){const c=(profile.avatarChar||profile.username||currentUser.email||'?').charAt(0).toUpperCase();if(profile.avatarUrl){el.innerHTML='<img src="'+esc(profile.avatarUrl)+'" alt="">';}else{el.textContent=c;}}
+  function updateProfileUI(){paintAvatar($('avatar'));paintAvatar($('mobile-avatar'));$('user-email').textContent=profile.username||currentUser.email||'Not signed in';}
   function openProfileSettings(){
-    if(!currentUser){snackbar('Not signed in','err');return;}
+    if(!currentUser)return;
     $('settings-title').textContent='Profile';
     const c=(profile.avatarChar||profile.username||currentUser.email||'?').charAt(0).toUpperCase();
     const inner=profile.avatarUrl?'<img src="'+esc(profile.avatarUrl)+'" alt="">':esc(c);
-    $('settings-body').innerHTML=`
-      <div class="profile-edit">
-        <div class="profile-avatar-big" id="big-avatar">${inner}<span class="cam-badge"><svg class="icon" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span></div>
-        <div class="profile-hint">Tap the photo to upload from your device</div>
-        ${profile.avatarUrl?'<button class="btn-ghost" id="remove-avatar-btn" style="width:auto;padding:6px 14px;margin:0">Remove photo</button>':''}
-        <div class="profile-label">Username</div>
-        <input class="profile-input" id="username-input" value="${esc(profile.username||'')}" placeholder="Your display name">
-        <div class="profile-label">Email</div>
-        <input class="profile-input" value="${esc(currentUser.email)}" disabled>
-        <button class="btn-primary" id="save-profile-btn" style="margin-top:16px">Save Profile</button>
-      </div>
-      <div class="settings-section"><div class="settings-section-title">Advanced</div></div>
-      <div class="settings-list"><div class="settings-row" id="open-security-btn"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><div class="row-content"><div class="row-title">Security & Encryption</div><div class="row-sub">AES-256-GCM, TLS 1.3, PQC</div></div><svg class="icon" viewBox="0 0 24 24" style="width:16px;height:16px;color:var(--faint)"><polyline points="9 18 15 12 9 6"/></svg></div></div>`;
+    $('settings-body').innerHTML=`<div class="profile-edit"><div class="profile-avatar-big" id="big-avatar">${inner}<span class="cam-badge"><svg class="icon" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span></div><div class="profile-hint">Tap photo to upload</div>${profile.avatarUrl?'<button class="btn-ghost" id="remove-avatar-btn" style="width:auto;padding:6px 14px;margin:0">Remove photo</button>':''}<div class="profile-label">Username</div><input class="profile-input" id="username-input" value="${esc(profile.username||'')}" placeholder="Display name"><div class="profile-label">Email</div><input class="profile-input" value="${esc(currentUser.email)}" disabled><button class="btn-primary" id="save-profile-btn" style="margin-top:16px">Save Profile</button></div><div class="settings-section"><div class="settings-section-title">Advanced</div></div><div class="settings-list"><div class="settings-row" id="open-security-btn"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><div class="row-content"><div class="row-title">Security & Encryption</div><div class="row-sub">AES-256-GCM, TLS 1.3, PQC</div></div><svg class="icon" viewBox="0 0 24 24" style="width:16px;height:16px;color:var(--faint)"><polyline points="9 18 15 12 9 6"/></svg></div></div>`;
     $('settings-modal').classList.remove('hidden');
-    const big=$('big-avatar');
-    big.addEventListener('click',()=>{ $('avatar-file').click(); });
-    const rm=$('remove-avatar-btn');
-    if(rm)rm.addEventListener('click',()=>{profile.avatarUrl='';profile.avatarChar='';saveProfile();updateProfileUI();openProfileSettings();snackbar('Photo removed','ok');});
-    $('save-profile-btn').addEventListener('click',()=>{profile.username=$('username-input').value.trim();saveProfile();updateProfileUI();snackbar('Profile saved','ok');closeSettings();});
+    $('big-avatar').addEventListener('click',()=>$('avatar-file').click());
+    const rm=$('remove-avatar-btn');if(rm)rm.addEventListener('click',()=>{profile.avatarUrl='';profile.avatarChar='';saveProfile();updateProfileUI();openProfileSettings();snackbar('Photo removed','ok');});
+    $('save-profile-btn').addEventListener('click',()=>{profile.username=$('username-input').value.trim();saveProfile();updateProfileUI();snackbar('Profile saved','ok');$('settings-modal').classList.add('hidden');});
     $('open-security-btn').addEventListener('click',openSecuritySettings);
   }
-
   $('avatar-file').addEventListener('change',async e=>{
     const file=e.target.files[0];if(!file)return;
-    if(!file.type.startsWith('image/')){snackbar('Not an image file','err');return;}
-    if(file.size>3*1024*1024){snackbar('Max 3MB image','err');return;}
+    if(!file.type.startsWith('image/')){snackbar('Not an image','err');return;}
+    if(file.size>3*1024*1024){snackbar('Max 3MB','err');return;}
     snackbar('Uploading...','ok');
-    try{
-      const ext=(file.name.split('.').pop()||'jpg').toLowerCase();
-      const path=currentUser.id+'/avatar.'+ext;
-      const {error}=await supabase.storage.from(BUCKET).upload(path,file,{upsert:true,contentType:file.type});
-      if(error)throw error;
-      const {data:pub}=supabase.storage.from(BUCKET).getPublicUrl(path);
-      profile.avatarUrl=pub.publicUrl;profile.avatarChar='';
-      saveProfile();updateProfileUI();snackbar('Photo updated!','ok');openProfileSettings();
-    }catch(err){console.error(err);snackbar('Upload failed: '+(err.message||'check bucket policy'),'err');}
+    try{const ext=(file.name.split('.').pop()||'jpg').toLowerCase();const path=currentUser.id+'/avatar.'+ext;const {error}=await supabase.storage.from(BUCKET).upload(path,file,{upsert:true,contentType:file.type});if(error)throw error;const {data:pub}=supabase.storage.from(BUCKET).getPublicUrl(path);profile.avatarUrl=pub.publicUrl;profile.avatarChar='';saveProfile();updateProfileUI();snackbar('Photo updated!','ok');openProfileSettings();}
+    catch(err){snackbar('Upload failed','err');}
     finally{e.target.value='';}
   });
-
   function openSecuritySettings(){
     $('settings-title').textContent='Security';
-    $('settings-body').innerHTML=`
-      <div class="settings-section"><div class="settings-section-title">Encryption</div></div>
-      <div class="settings-list">
-        <div class="settings-row"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><div class="row-content"><div class="row-title">AES-256-GCM</div><div class="row-sub">Client-side encryption at rest</div></div><div class="row-value"><span class="status-dot"></span>Active</div></div>
-        <div class="settings-row"><svg class="icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><div class="row-content"><div class="row-title">TLS 1.3 + X25519MLKEM768</div><div class="row-sub">Post-quantum hybrid transport</div></div><div class="row-value"><span class="status-dot"></span>Enforced</div></div>
-        <div class="settings-row"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><div class="row-content"><div class="row-title">PBKDF2 Key Derivation</div><div class="row-sub">100,000 iterations, SHA-256</div></div><div class="row-value"><span class="status-dot"></span>Active</div></div>
-      </div>
-      <div class="settings-section"><div class="settings-section-title">Rendering</div></div>
-      <div class="settings-list">
-        <div class="settings-row"><svg class="icon" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><div class="row-content"><div class="row-title">Syntax Highlighting</div><div class="row-sub">highlight.js — 40+ languages</div></div><div class="row-value"><span class="status-dot ${hasHljs?'':'off'}"></span>${hasHljs?'Active':'Failed'}</div></div>
-        <div class="settings-row"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg><div class="row-content"><div class="row-title">LaTeX / KaTeX</div><div class="row-sub">Math rendering engine</div></div><div class="row-value"><span class="status-dot ${window.katex?'':'off'}"></span>${window.katex?'Active':'Off'}</div></div>
-        <div class="settings-row"><svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><div class="row-content"><div class="row-title">Pure Markdown Storage</div><div class="row-sub">No format conversion</div></div><div class="row-value"><span class="status-dot"></span>Active</div></div>
-      </div>
-      <div class="settings-section"><button class="btn-ghost" id="back-to-profile" style="width:100%">← Back to Profile</button></div>`;
+    $('settings-body').innerHTML=`<div class="settings-section"><div class="settings-section-title">Encryption</div></div><div class="settings-list"><div class="settings-row"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><div class="row-content"><div class="row-title">AES-256-GCM</div><div class="row-sub">Client-side encryption</div></div><div class="row-value"><span class="status-dot"></span>Active</div></div><div class="settings-row"><svg class="icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><div class="row-content"><div class="row-title">TLS 1.3 + PQC</div><div class="row-sub">Post-quantum transport</div></div><div class="row-value"><span class="status-dot"></span>Enforced</div></div></div><div class="settings-section"><div class="settings-section-title">Rendering</div></div><div class="settings-list"><div class="settings-row"><svg class="icon" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><div class="row-content"><div class="row-title">Syntax Highlighting</div><div class="row-sub">highlight.js</div></div><div class="row-value"><span class="status-dot ${hasHljs?'':'off'}"></span>${hasHljs?'Active':'Off'}</div></div><div class="settings-row"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg><div class="row-content"><div class="row-title">LaTeX / KaTeX</div><div class="row-sub">Math rendering</div></div><div class="row-value"><span class="status-dot ${hasKatex?'':'off'}"></span>${hasKatex?'Active':'Off'}</div></div></div><div class="settings-section"><button class="btn-ghost" id="back-to-profile" style="width:100%">← Back</button></div>`;
     $('back-to-profile').addEventListener('click',openProfileSettings);
   }
-  function closeSettings(){$('settings-modal').classList.add('hidden')}
-  function loadFolders(){try{const s=localStorage.getItem('mb_folders_'+(currentUser&&currentUser.id));if(s)folders=JSON.parse(s);}catch(e){}if(!folders.includes('/'))folders.unshift('/');}
-  function saveFolders(){try{localStorage.setItem('mb_folders_'+(currentUser&&currentUser.id),JSON.stringify(folders));}catch(e){}}
-  function createFolder(){const n=$('folder-input').value.trim();if(!n){snackbar('Enter a folder name','err');return}let p=n;if(!p.startsWith('/'))p='/'+p;if(folders.includes(p)){snackbar('Folder exists','err');return}folders.push(p);saveFolders();currentFolder=p;$('folder-input').value='';$('folder-input-wrap').classList.remove('show');snackbar('Folder created','ok');renderList(allNotes,$('search').value.toLowerCase());}
+  function loadFolders(){try{const s=localStorage.getItem('mb_folders_'+currentUser.id);if(s)folders=JSON.parse(s);}catch(e){}if(!folders.includes('/'))folders.unshift('/');}
+  function saveFolders(){try{localStorage.setItem('mb_folders_'+currentUser.id,JSON.stringify(folders));}catch(e){}}
+  function createFolder(){const n=$('folder-input').value.trim();if(!n){snackbar('Enter name','err');return}let p=n;if(!p.startsWith('/'))p='/'+p;if(folders.includes(p)){snackbar('Exists','err');return}folders.push(p);saveFolders();currentFolder=p;$('folder-input').value='';$('folder-input-wrap').classList.remove('show');snackbar('Folder created','ok');renderList(allNotes,$('search').value.toLowerCase());}
   let allNotes=[];
-  async function fetchNotes(){if(!currentUser){snackbar('Not signed in','err');return}if(!userPassword){snackbar('Password not loaded','err');return;}const{data,error}=await supabase.from('notes').select('id,title,updated_at,folder_path').order('updated_at',{ascending:false});if(error){snackbar('Fetch failed: '+error.message,'err');return}allNotes=data;data.forEach(n=>{const f=n.folder_path||'/';if(!folders.includes(f))folders.push(f)});saveFolders();renderList(allNotes,'');}
-  function renderList(list,q){const el=$('note-list');el.innerHTML='';const filtered=q?list.filter(n=>(n.title||'').toLowerCase().includes(q)):list;const groups={};filtered.forEach(n=>{const f=n.folder_path||'/';(groups[f]=groups[f]||[]).push(n)});const folderSet=[...new Set([...folders,...Object.keys(groups)])];folderSet.forEach(f=>{const notes=groups[f]||[];if(q&&!notes.length)return;const head=document.createElement('div');head.className='folder-head'+(collapsed.has(f)?' collapsed':'')+(currentFolder===f?' active':'');head.innerHTML='<svg class="icon chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg><span class="fname">'+esc(f==='/'?'Vault':f.replace(/^\//,''))+'</span><span class="fcount">'+notes.length+'</span>';head.addEventListener('click',()=>{if(collapsed.has(f))collapsed.delete(f);else collapsed.add(f);currentFolder=f;renderList(allNotes,$('search').value.toLowerCase())});el.appendChild(head);const wrap=document.createElement('div');wrap.className='folder-notes'+(collapsed.has(f)?' hidden':'');notes.forEach(n=>{const d=document.createElement('div');d.className='note-row'+(n.id===currentNoteId?' active':'');d.innerHTML='<svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><div class="note-meta"><div class="note-title">'+esc(n.title||'Untitled')+'</div><div class="note-time">'+new Date(n.updated_at).toLocaleDateString()+'</div></div><button class="note-delete" data-id="'+n.id+'" title="Delete"><svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>';d.addEventListener('click',(e)=>{if(e.target.closest('.note-delete'))return;d.classList.add('opening');setTimeout(()=>d.classList.remove('opening'),250);loadNote(n.id)});d.querySelector('.note-delete').addEventListener('click',(e)=>{e.stopPropagation();deleteNote(n.id)});wrap.appendChild(d)});el.appendChild(wrap)});if(!el.children.length)el.innerHTML='<div style="padding:20px 12px;color:var(--faint);font-size:12px;text-align:center">No notes yet — tap New Note</div>';}
-  async function loadNote(id){currentNoteId=id;const{data,error}=await supabase.from('notes').select('*').eq('id',id).single();if(error){snackbar('Load failed: '+error.message,'err');return}titleInput.value=data.title;const dec=await cryptoUtils.decrypt(data.content||'',userPassword);if(dec===null){snackbar('Decryption failed','err');return;}editor.value=dec;currentFolder=data.folder_path||'/';render();isDirty=false;emptyHint.style.display='none';renderList(allNotes,$('search').value.toLowerCase());sidebar.classList.remove('open');overlay.classList.remove('show');}
-  async function createNewNote(){if(!userPassword){snackbar('Password not loaded','err');return;}currentNoteId=null;titleInput.value='';editor.value='# New Note\n\n';render();isDirty=true;emptyHint.style.display='none';await saveCurrentNote(true);sidebar.classList.remove('open');overlay.classList.remove('show');}
-  async function deleteNote(id){if(!confirm('Delete this note? This cannot be undone.'))return;const{error}=await supabase.from('notes').delete().eq('id',id);if(error){snackbar('Delete failed: '+error.message,'err');return}snackbar('Note deleted','ok');if(currentNoteId===id){currentNoteId=null;editor.value='';titleInput.value='';emptyHint.style.display='block';}fetchNotes();}
-  async function saveCurrentNote(fb){if(!currentUser){snackbar('Not signed in','err');return}if(!userPassword){snackbar('Password not loaded','err');return;}if(isSaving)return;isSaving=true;if(fb){$('save-btn').disabled=true;$('save-btn').innerHTML='<svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Saving...'}const content=editor.value,title=titleInput.value||content.split('\n')[0].replace(/#/g,'').trim()||'Untitled';const enc=await cryptoUtils.encrypt(content,userPassword);const payload={user_id:currentUser.id,title,content:enc,folder_path:currentFolder,updated_at:new Date().toISOString()};if(currentNoteId)payload.id=currentNoteId;const{data,error}=await supabase.from('notes').upsert(payload).select();isSaving=false;if(fb){$('save-btn').disabled=false;if(!error){$('save-btn').innerHTML='<svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px"><polyline points="20 6 9 17 4 12"/></svg>Saved!';setTimeout(()=>{$('save-btn').innerHTML='<svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Save'},2000)}}if(error){snackbar('Save failed: '+error.message,'err');return}if(!currentNoteId&&data)currentNoteId=data[0].id;isDirty=false;fetchNotes();}
-  async function shareNote(){if(!currentNoteId){snackbar('Open a note first','err');return}const title=titleInput.value||'Untitled';const text=editor.value;if(navigator.share){try{await navigator.share({title:title+' — MarkBase',text});snackbar('Shared!','ok')}catch(e){if(e.name!=='AbortError')fallbackShare(title,text)}}else fallbackShare(title,text);}
-  function fallbackShare(title,text){const blob=new Blob([text],{type:'text/markdown'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=title+'.md';a.click();URL.revokeObjectURL(url);snackbar('Downloaded as .md','ok');}
-
-  function bootSession(user){currentUser=user;const stored=getStoredPw();if(stored){userPassword=stored;showVault();}else{userPassword='';$('auth-modal').classList.remove('hidden');}}
-  supabase.auth.onAuthStateChange((e,s)=>{if(s&&s.user){bootSession(s.user);}else{currentUser=null;userPassword='';$('auth-modal').classList.remove('hidden');}});
-  supabase.auth.getSession().then(({data})=>{if(data&&data.session){bootSession(data.session.user);}});
+  async function fetchNotes(){
+    if(!currentUser||!userPassword)return;
+    const loading=$('folder-loading');if(loading)loading.style.display='flex';
+    const{data,error}=await supabase.from('notes').select('id,title,updated_at,folder_path').order('updated_at',{ascending:false});
+    if(loading)loading.style.display='none';
+    if(error){snackbar('Fetch failed','err');return}
+    allNotes=data;data.forEach(n=>{const f=n.folder_path||'/';if(!folders.includes(f))folders.push(f)});
+    saveFolders();renderList(allNotes,'');
+  }
+  function renderList(list,q){
+    const el=$('note-list');
+    // Keep loading spinner in DOM but hide it
+    const loading=$('folder-loading');
+    el.innerHTML='';
+    if(loading)el.appendChild(loading);
+    
+    const filtered=q?list.filter(n=>(n.title||'').toLowerCase().includes(q)):list;
+    const groups={};filtered.forEach(n=>{const f=n.folder_path||'/';(groups[f]=groups[f]||[]).push(n)});
+    const folderSet=[...new Set([...folders,...Object.keys(groups)])];
+    const tree={};
+    folderSet.forEach(f=>{const parts=f.split('/').filter(p=>p);let current=tree;parts.forEach((part,i)=>{const path='/'+parts.slice(0,i+1).join('/');if(!current[part])current[part]={_path:path,_notes:groups[path]||[],_children:{}};current=current[part]._children;});});
+    function renderNode(node,depth=0){Object.keys(node).forEach(key=>{if(key.startsWith('_'))return;const item=node[key];const head=document.createElement('div');head.className='folder-head'+(collapsed.has(item._path)?' collapsed':'')+(currentFolder===item._path?' active':'');head.style.paddingLeft=(8+depth*12)+'px';head.innerHTML='<svg class="icon chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg><span class="fname">'+esc(key)+'</span><span class="fcount">'+item._notes.length+'</span>';head.addEventListener('click',()=>{if(collapsed.has(item._path))collapsed.delete(item._path);else collapsed.add(item._path);currentFolder=item._path;renderList(allNotes,$('search').value.toLowerCase())});el.appendChild(head);const wrap=document.createElement('div');wrap.className='folder-notes'+(collapsed.has(item._path)?' hidden':'');wrap.style.marginLeft=(depth*12)+'px';item._notes.forEach(n=>{const d=document.createElement('div');d.className='note-row'+(n.id===currentNoteId?' active':'');d.innerHTML='<svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><div class="note-meta"><div class="note-title">'+esc(n.title||'Untitled')+'</div><div class="note-time">'+new Date(n.updated_at).toLocaleDateString()+'</div></div><button class="note-delete" data-id="'+n.id+'" title="Delete"><svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>';d.addEventListener('click',(e)=>{if(e.target.closest('.note-delete'))return;loadNote(n.id)});d.querySelector('.note-delete').addEventListener('click',(e)=>{e.stopPropagation();deleteNote(n.id)});wrap.appendChild(d);});el.appendChild(wrap);renderNode(item._children,depth+1);});}
+    renderNode(tree);
+    if(!el.children.length || (el.children.length===1 && el.children[0].id==='folder-loading'))el.innerHTML='<div style="padding:20px 12px;color:var(--faint);font-size:12px;text-align:center">No notes yet</div>';
+  }
+  async function loadNote(id){currentNoteId=id;const{data,error}=await supabase.from('notes').select('*').eq('id',id).single();if(error){snackbar('Load failed','err');return}titleInput.value=data.title;const dec=await cryptoUtils.decrypt(data.content||'',userPassword);if(dec===null){snackbar('Decryption failed','err');return;}editor.value=dec;lastEditorLen=dec.length;currentFolder=data.folder_path||'/';render();isDirty=false;emptyHint.style.display='none';renderList(allNotes,$('search').value.toLowerCase());sidebar.classList.remove('open');overlay.classList.remove('show');}
+  async function createNewNote(){if(!userPassword)return;currentNoteId=null;titleInput.value='';editor.value='# New Note\n\n';lastEditorLen=editor.value.length;render();isDirty=true;emptyHint.style.display='none';await saveCurrentNote(true);sidebar.classList.remove('open');overlay.classList.remove('show');}
+  async function deleteNote(id){if(!confirm('Delete?'))return;const{error}=await supabase.from('notes').delete().eq('id',id);if(error){snackbar('Delete failed','err');return}snackbar('Deleted','ok');if(currentNoteId===id){currentNoteId=null;editor.value='';titleInput.value='';emptyHint.style.display='block';}fetchNotes();}
+  async function saveCurrentNote(fb){
+    if(!currentUser||!userPassword)return;
+    if(isSaving)return;isSaving=true;
+    if(fb){$('save-btn').disabled=true;$('save-btn').innerHTML='<svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Saving...'}
+    const content=editor.value,title=titleInput.value||content.split('\n')[0].replace(/#/g,'').trim()||'Untitled';
+    const enc=await cryptoUtils.encrypt(content,userPassword);
+    const payload={user_id:currentUser.id,title,content:enc,folder_path:currentFolder,updated_at:new Date().toISOString()};
+    if(currentNoteId)payload.id=currentNoteId;
+    const{data,error}=await supabase.from('notes').upsert(payload).select();
+    isSaving=false;
+    if(fb){$('save-btn').disabled=false;if(!error){$('save-btn').innerHTML='<svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px"><polyline points="20 6 9 17 4 12"/></svg>Saved!';setTimeout(()=>{$('save-btn').innerHTML='<svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Save'},2000)}}
+    if(error){snackbar('Save failed','err');return}
+    if(!currentNoteId&&data)currentNoteId=data[0].id;
+    isDirty=false;fetchNotes();
+  }
+  async function shareNote(){if(!currentNoteId){snackbar('Open a note','err');return}const title=titleInput.value||'Untitled';const text=editor.value;if(navigator.share){try{await navigator.share({title:title+' — MarkBase',text});snackbar('Shared!','ok')}catch(e){if(e.name!=='AbortError')fallbackShare(title,text)}}else fallbackShare(title,text);}
+  function fallbackShare(title,text){const blob=new Blob([text],{type:'text/markdown'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=title+'.md';a.click();URL.revokeObjectURL(url);snackbar('Downloaded','ok');}
+  async function downloadAllNotes(){
+    if(!currentUser||!userPassword)return;
+    snackbar('Preparing...','ok');
+    const{data,error}=await supabase.from('notes').select('*').order('updated_at',{ascending:false});
+    if(error){snackbar('Fetch failed','err');return;}
+    let mdContent='# MarkBase Export\n\n'+new Date().toISOString()+'\n\n---\n\n';
+    for(const note of data){const dec=await cryptoUtils.decrypt(note.content||'',userPassword);if(dec!==null){mdContent+='## '+note.title+'\nFolder: '+(note.folder_path||'/')+'\n\n'+dec+'\n\n---\n\n';}}
+    const blob=new Blob([mdContent],{type:'text/markdown'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='markbase-'+Date.now()+'.md';a.click();URL.revokeObjectURL(url);snackbar('Downloaded!','ok');
+  }
 });
 </script>
 </body>
